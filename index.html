@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a1220" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <title>Emberwing</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #1a1220; overflow: hidden;
+        touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+      #game { width: 100vw; height: 100vh; height: 100dvh; }
+      #rotate { display: none; position: fixed; inset: 0; z-index: 10; background: #1a1220; color: #f3d9a4;
+        font: 600 20px Georgia, serif; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+      @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; } }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="rotate">📱↻<br/><br/>Oynamak için telefonunu yan çevir</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
