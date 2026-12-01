@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { H, PAD, W } from './theme';
 
-export type Zone = 'swamp' | 'volcano' | 'tundra' | 'crypt' | 'forest' | 'abyss' | 'arena' | 'camp' | 'title' | 'village';
+export type Zone = 'swamp' | 'volcano' | 'tundra' | 'crypt' | 'forest' | 'abyss' | 'arena' | 'camp' | 'title' | 'village' | 'monastery';
 
 interface ZoneStyle {
   skyTop: number;
@@ -10,7 +10,7 @@ interface ZoneStyle {
   near: number;
   ground: number;
   groundTop: number;
-  deco: 'trees' | 'deadtrees' | 'peaks' | 'tombs' | 'crystals' | 'stands' | 'tents' | 'houses' | 'none';
+  deco: 'trees' | 'deadtrees' | 'peaks' | 'tombs' | 'crystals' | 'stands' | 'tents' | 'houses' | 'temple' | 'none';
   stars?: boolean;
   glow?: number;
 }
@@ -25,6 +25,7 @@ const Z: Record<Zone, ZoneStyle> = {
   arena: { skyTop: 0x2a1a10, skyBottom: 0xd08a4a, far: 0x5a3a24, near: 0x3a2618, ground: 0x7a5432, groundTop: 0x9a6c40, deco: 'stands' },
   camp: { skyTop: 0x0b0a1a, skyBottom: 0x2a2048, far: 0x1a1830, near: 0x121024, ground: 0x15121e, groundTop: 0x231d30, deco: 'tents', stars: true, glow: 0xff9a3d },
   village: { skyTop: 0x5a8ac8, skyBottom: 0xf0d8a8, far: 0x7a9a6a, near: 0x5a7a4a, ground: 0x6a5a3a, groundTop: 0x8a7a4a, deco: 'houses' },
+  monastery: { skyTop: 0x2a1020, skyBottom: 0xe0784a, far: 0x5a2a2a, near: 0x3a1e1e, ground: 0x4a3a34, groundTop: 0x6a5448, deco: 'temple', glow: 0xff7a2a },
   title: { skyTop: 0x07050e, skyBottom: 0x3a1a2a, far: 0x1e1222, near: 0x140c18, ground: 0x100a14, groundTop: 0x1a1020, deco: 'peaks', stars: true, glow: 0xff7a2a },
 };
 
@@ -166,6 +167,30 @@ export function drawBackdrop(scene: Phaser.Scene, zone: Zone): void {
     house(1000, 210, 140, 0xc8a070, 0x7a3a2a);
     house(1290, 160, 110, 0xb08a5a, 0x4a5a7a);
     house(1520, 190, 120, 0xa07a50, 0x7a3a2a);
+  }
+  if (z.deco === 'temple') {
+    const y = GROUND_Y + 10;
+    // kayaya oyulmuş manastır cephesi (sol ve sağ)
+    for (const [x, w] of [[-140, 420], [1180, 380]] as const) {
+      g.fillStyle(0x5a4038, 1);
+      g.fillRect(x - w / 2, y - 260, w, 260);
+      g.fillStyle(0x3a2824, 1);
+      for (let i = 0; i < 4; i++) g.fillRect(x - w / 2 + 30 + i * (w - 60) / 3 - 14, y - 220, 28, 220);
+      g.fillStyle(0x7a2a1a, 1);
+      g.fillTriangle(x - w / 2 - 30, y - 260, x + w / 2 + 30, y - 260, x, y - 360);
+      g.fillStyle(0x2a1a14, 1);
+      g.fillRoundedRect(x - 40, y - 140, 80, 140, { tl: 40, tr: 40, bl: 0, br: 0 });
+    }
+    // mangallar
+    for (const x of [300, 980]) {
+      g.fillStyle(0x3a3030, 1);
+      g.fillRect(x - 8, y - 90, 16, 90);
+      g.fillRect(x - 26, y - 100, 52, 14);
+      for (let i = 3; i >= 1; i--) {
+        g.fillStyle(i === 1 ? 0xffe39a : 0xff7a2a, 0.35 * (4 - i));
+        g.fillCircle(x, y - 116, 10 + i * 8);
+      }
+    }
   }
   if (z.deco === 'tents') {
     for (const [x, c] of [[160, 0x7a3a2a], [1110, 0x2a4a6a]] as const) {

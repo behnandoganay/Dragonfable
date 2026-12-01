@@ -140,3 +140,18 @@ describe('hikâye verisi', async () => {
     }
   });
 });
+
+describe('hikâye seçimleri', async () => {
+  const { QUESTS } = await import('../src/core/data/story');
+  it('koşullu diyaloglar sadece var olan seçim bayraklarına bakar', () => {
+    const flags = new Set(QUESTS.flatMap((q) => q.steps.flatMap((s) => (s.type === 'choice' ? s.options.map((o) => o.flag) : []))));
+    for (const q of QUESTS)
+      for (const s of q.steps) {
+        const lines = s.type === 'scene' ? s.lines : s.type === 'choice' ? s.options.flatMap((o) => o.lines) : [];
+        for (const l of lines) {
+          if (l.if) expect(flags.has(l.if), `${q.id}: ${l.if}`).toBe(true);
+          if (l.unless) expect(flags.has(l.unless), `${q.id}: ${l.unless}`).toBe(true);
+        }
+      }
+  });
+});

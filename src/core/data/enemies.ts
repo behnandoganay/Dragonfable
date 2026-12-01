@@ -19,7 +19,7 @@ export interface EnemyDef {
   /** Sadece hikâyede çıkar, Av Panosu'nda listelenmez */
   story?: boolean;
   /** Savaş arka planının renk teması */
-  zone: 'swamp' | 'volcano' | 'tundra' | 'crypt' | 'forest' | 'abyss' | 'village';
+  zone: 'swamp' | 'volcano' | 'tundra' | 'crypt' | 'forest' | 'abyss' | 'village' | 'monastery';
 }
 
 export const ENEMIES: EnemyDef[] = [
@@ -33,6 +33,21 @@ export const ENEMIES: EnemyDef[] = [
     id: 'mire_king', name: 'Çamur Kralı Vırak', title: 'Kraliyet su birikintisinin efendisi', sprite: 'toad', level: 2, zone: 'swamp', story: true, boss: true,
     stats: { str: 11, dex: 6, int: 8, end: 12, luk: 6 }, element: 'water', scaling: 'str',
     resists: { water: 50, fire: -25, wind: -20 }, skills: ['e_tongue', 'e_spit', 'e_mud_armor'], hpMult: 1.35, dmgMult: 0.9, potions: 1, xpMult: 2,
+  },
+  {
+    id: 'lava_salamander', name: 'Magma Kertenkelesi', title: 'Erimiş kayadan doğan', sprite: 'salamander', level: 4, zone: 'monastery', story: true,
+    stats: { str: 12, dex: 9, int: 6, end: 10, luk: 5 }, element: 'fire', scaling: 'str',
+    resists: { fire: 70, ice: -40, water: -30 }, skills: ['e_bite', 'e_ember'], hpMult: 1.2, dmgMult: 1.05, potions: 0, xpMult: 1.1,
+  },
+  {
+    id: 'shadow_imp', name: 'Gölgeli Çıra', title: 'Fitil\'in kuzeni, şu an pek kendinde değil', sprite: 'shadow_imp', level: 4, zone: 'volcano', story: true,
+    stats: { str: 5, dex: 13, int: 13, end: 8, luk: 8 }, element: 'darkness', scaling: 'int',
+    resists: { darkness: 60, fire: 30, light: -50 }, skills: ['e_shadow', 'e_ember'], hpMult: 1.0, dmgMult: 0.95, potions: 1, xpMult: 1.1,
+  },
+  {
+    id: 'ash_giant', name: 'Kül Devi', title: 'Dağın yorgun koruyucusu', sprite: 'ash_giant', level: 5, zone: 'volcano', story: true, boss: true,
+    stats: { str: 17, dex: 5, int: 8, end: 17, luk: 5 }, element: 'fire', scaling: 'str',
+    resists: { fire: 60, ice: -40, water: -40 }, skills: ['e_magma_fist', 'e_slam', 'e_stone_skin'], hpMult: 1.25, dmgMult: 0.85, potions: 1, xpMult: 2,
   },
   // ───── Av Panosu ─────
   {

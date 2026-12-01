@@ -1,14 +1,15 @@
 {
   "name": "emberwing",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "test": "vitest run",
-    "sim": "vite-node scripts/sim.ts"
+    "sim": "vite-node scripts/sim.ts",
+    "storysim": "vite-node scripts/storysim.ts"
   },
   "dependencies": {
     "phaser": "^3.90.0"

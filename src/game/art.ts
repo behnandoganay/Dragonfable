@@ -229,24 +229,23 @@ function ooze(g: G) {
   for (const [x, r] of [[54, 8], [186, 10], [124, 7]] as const) circ(g, x, 262, r, 0x3f8a34, 3);
 }
 
-function imp(g: G) {
-  const red = 0xd0452e;
-  poly(g, pts(110, 150, 40, 90, 60, 140, 30, 150, 80, 180), 0x7a2a3a); // kanat
+function imp(g: G, red = 0xd0452e, belly = 0xf08a5a, wing = 0x7a2a3a, eye = 0xffe35d, flame = 0xff8a3d) {
+  poly(g, pts(110, 150, 40, 90, 60, 140, 30, 150, 80, 180), wing); // kanat
   poly(g, pts(96, 200, 60, 230, 40, 214, 30, 236, 70, 246, 104, 216), red, 4); // kuyruk
   rr(g, 100, 214, 18, 34, 8, red);
   rr(g, 130, 214, 18, 34, 8, red);
   ell(g, 122, 192, 76, 84, red);
-  ell(g, 126, 202, 40, 44, 0xf08a5a, 0);
+  ell(g, 126, 202, 40, 44, belly, 0);
   circ(g, 128, 136, 32, red);
   poly(g, pts(104, 116, 92, 82, 116, 108), 0x3a1a1a, 3);
   poly(g, pts(140, 110, 158, 80, 150, 116), 0x3a1a1a, 3);
-  glow(g, 142, 132, 6, 0xffe35d);
-  glow(g, 122, 132, 5, 0xffe35d);
+  glow(g, 142, 132, 6, eye);
+  glow(g, 122, 132, 5, eye);
   g.lineStyle(4, OUT, 1);
   g.lineBetween(126, 152, 148, 148);
   rr(g, 140, 168, 34, 14, 7, red);
-  glow(g, 182, 162, 14, 0xff8a3d);
-  glow(g, 184, 158, 7, 0xffe35d);
+  glow(g, 182, 162, 14, flame);
+  glow(g, 184, 158, 7, eye);
 }
 
 function wolf(g: G) {
@@ -411,6 +410,105 @@ function smith(g: G) {
   rr(g, 170, 46, 44, 28, 6, 0x6a6e76, 4);
 }
 
+
+function salamander(g: G) {
+  const body = 0xc2401e;
+  const dark = 0x6a1e10;
+  poly(g, pts(70, 214, 30, 200, 4, 222, 30, 236, 76, 236), body); // kuyruk
+  rr(g, 70, 224, 22, 30, 9, dark);
+  rr(g, 150, 224, 22, 30, 9, dark);
+  ell(g, 118, 210, 140, 56, body);
+  ell(g, 190, 194, 74, 44, body);
+  poly(g, pts(214, 184, 238, 196, 214, 208), body, 3);
+  // lav çatlakları
+  g.lineStyle(4, 0xffd24a, 1);
+  g.lineBetween(70, 206, 96, 196);
+  g.lineBetween(96, 196, 120, 212);
+  g.lineBetween(130, 196, 160, 206);
+  g.lineBetween(176, 186, 196, 196);
+  for (let i = 0; i < 5; i++) poly(g, pts(76 + i * 24, 186, 86 + i * 24, 168, 96 + i * 24, 186), 0xffa03a, 3);
+  rr(g, 92, 228, 22, 28, 9, body);
+  rr(g, 170, 228, 22, 28, 9, body);
+  glow(g, 202, 186, 6, 0xffe35d);
+  g.lineStyle(3, OUT, 1);
+  g.lineBetween(206, 204, 232, 200);
+}
+
+function ashGiant(g: G) {
+  const rock = 0x4a4040;
+  const dark = 0x2e2828;
+  const lava = 0xff7a2a;
+  rr(g, 70, 190, 44, 64, 10, dark); // bacaklar
+  rr(g, 132, 190, 44, 64, 10, dark);
+  rr(g, 22, 96, 50, 110, 16, rock); // arka kol
+  poly(g, pts(64, 70, 184, 64, 196, 200, 54, 204), rock); // gövde
+  g.lineStyle(5, lava, 1); // lav damarları
+  g.lineBetween(92, 90, 110, 140);
+  g.lineBetween(110, 140, 98, 190);
+  g.lineBetween(150, 84, 140, 130);
+  g.lineBetween(140, 130, 162, 176);
+  glow(g, 124, 124, 16, 0xff5a1a); // göğüsteki kor (kararmış)
+  circ(g, 124, 124, 9, 0x2a1030, 0);
+  rr(g, 96, 22, 60, 56, 14, rock); // kafa
+  glow(g, 116, 48, 5, 0xffb347);
+  glow(g, 140, 48, 5, 0xffb347);
+  rr(g, 112, 62, 34, 6, 2, lava, 0);
+  rr(g, 176, 96, 52, 104, 16, rock); // ön kol
+  rr(g, 170, 186, 64, 52, 14, dark); // yumruk
+  g.lineStyle(4, lava, 1);
+  g.lineBetween(186, 200, 218, 222);
+  for (const [x, y] of [[80, 76], [176, 70], [104, 18]] as const) circ(g, x, y, 7, 0x6a5a58, 3);
+}
+
+function tulin(g: G) {
+  const robe = 0xb8461e;
+  const dark = 0x6a2410;
+  rr(g, 100, 236, 32, 16, 6, 0x2a1d14);
+  rr(g, 128, 236, 34, 16, 6, 0x2a1d14);
+  rr(g, 78, 114, 22, 56, 10, dark);
+  poly(g, pts(92, 108, 150, 108, 166, 246, 78, 246), robe);
+  poly(g, pts(110, 108, 134, 108, 140, 246, 104, 246), 0xe8c070, 3); // önlük şeridi
+  rr(g, 94, 150, 56, 10, 4, 0x3a1a10, 3);
+  // saç ve uzun örgü
+  circ(g, 118, 70, 30, 0x2a1a12);
+  poly(g, pts(92, 80, 100, 80, 96, 170, 86, 172), 0x2a1a12, 3);
+  circ(g, 91, 176, 6, 0xffb347, 2);
+  ell(g, 128, 76, 34, 40, 0xe0a882, 3); // yüz
+  circ(g, 138, 72, 4, OUT, 0);
+  rr(g, 128, 60, 18, 4, 2, 0x2a1a12, 0);
+  rr(g, 100, 42, 40, 10, 4, 0xffb347, 3); // alın bandı
+  // meşaleli asa
+  rr(g, 172, 60, 10, 194, 4, 0x5a3a24, 3);
+  glow(g, 177, 50, 14, 0xff7a2a);
+  glow(g, 177, 46, 7, 0xffe39a);
+  rr(g, 138, 118, 42, 20, 10, robe);
+  circ(g, 177, 128, 11, 0xe0a882);
+}
+
+function karanis(g: G) {
+  const cloak = 0x1e1430;
+  const edge = 0x3a2a5a;
+  // dağılan gölge etek
+  for (let i = 0; i < 6; i++) {
+    g.fillStyle(0x7a3ad0, 0.12);
+    g.fillEllipse(120 + (i - 3) * 18, 250, 60, 22);
+  }
+  poly(g, pts(84, 96, 156, 96, 186, 250, 160, 232, 140, 256, 118, 230, 96, 256, 78, 232, 54, 250), cloak);
+  poly(g, pts(96, 110, 144, 110, 150, 200, 90, 200), edge, 0);
+  // kukuleta
+  poly(g, pts(80, 110, 120, 20, 162, 110, 146, 120, 96, 120), cloak);
+  ell(g, 124, 82, 46, 56, 0x0a0612, 0);
+  // maske
+  ell(g, 126, 82, 34, 44, 0xe8e4f0, 3);
+  glow(g, 118, 76, 4, 0xc58aff);
+  glow(g, 136, 76, 4, 0xc58aff);
+  g.lineStyle(2, 0x6a5a8a, 1);
+  g.lineBetween(118, 98, 134, 98);
+  // uzun parmaklı el, mor alev
+  rr(g, 150, 130, 34, 14, 7, cloak);
+  glow(g, 192, 136, 10, 0x9a4aff);
+}
+
 // ───────────────────────── Kayıt ─────────────────────────
 
 const PAINTERS: Record<string, (g: G) => void> = {
@@ -422,11 +520,16 @@ const PAINTERS: Record<string, (g: G) => void> = {
   rogue_rival: (g) => rogue(g, { ...PAL.rogue, ...RIVAL.rogue }),
   skeleton: (g) => skeleton(g, PAL.skeleton),
   ooze,
-  imp,
+  imp: (g) => imp(g),
   wolf,
   treant,
   rat,
   toad,
+  salamander,
+  ash_giant: ashGiant,
+  tulin,
+  karanis,
+  shadow_imp: (g) => imp(g, 0x4a2a6a, 0x7a5aa0, 0x241838, 0xc58aff, 0x9a4aff),
   elder,
   smith,
   wyrmling: (g) => dragon(g, 0x3b2a55, 0x6a4a8a, 0x241838, 0xff5df0),

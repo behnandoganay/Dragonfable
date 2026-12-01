@@ -44,20 +44,26 @@ export class StoryScene extends Phaser.Scene {
     txt(this, W / 2, 46, '📜 Kor Kanatlı Ejderin Efsanesi', 36, C.goldText, { fontStyle: 'bold', stroke: '#000', strokeThickness: 6 });
     emberRow(this, W - 190, 46, s.story.embers, 12);
 
-    let y = 110;
+    // Biten bölümler tek satır, aktif bölüm açık, gelecek bölümler kilitli başlık
+    const done = s.story.done;
+    let y = 96;
     for (const ch of CHAPTERS) {
-      panel(this, 140, y, W - 280, 60, 0.92);
-      txt(this, W / 2, y + 30, `${ch.title}: ${ch.subtitle}${ch.comingSoon ? '  —  yakında' : ''}`, 28, ch.comingSoon ? C.dim : C.goldText, { fontStyle: 'bold' });
-      y += 72;
+      const finished = ch.quests.length > 0 && ch.quests.every((q) => done.includes(q));
+      const active = !finished && ch.quests.some((q) => questUnlocked(q, done));
+      panel(this, 140, y, W - 280, 52, 0.92);
+      const label = `${finished ? '✔  ' : !active && !ch.comingSoon ? '🔒  ' : ''}${ch.title}: ${ch.subtitle}${ch.comingSoon ? '  —  yakında' : ''}`;
+      txt(this, W / 2, y + 26, label, 26, finished ? '#9be15d' : active ? C.goldText : C.dim, { fontStyle: 'bold' });
+      y += 62;
+      if (!active) continue;
       for (const id of ch.quests) {
         this.questCard(id, y);
-        y += 118;
+        y += 104;
       }
     }
 
     if (data?.completed) {
       const q = getQuest(data.completed);
-      const t = txt(this, W / 2, 640, `✔ "${q.title}" tamamlandı!`, 30, '#9be15d', { fontStyle: 'bold', stroke: '#000', strokeThickness: 6 }).setDepth(50);
+      const t = txt(this, W / 2, 704, `✔ "${q.title}" tamamlandı!`, 24, '#9be15d', { fontStyle: 'bold', stroke: '#000', strokeThickness: 6 }).setDepth(50);
       this.tweens.add({ targets: t, alpha: 0, delay: 2200, duration: 600, onComplete: () => t.destroy() });
     }
   }
@@ -69,7 +75,7 @@ export class StoryScene extends Phaser.Scene {
     const step = this.save.story.progress[id];
     const x = 140;
     const w = W - 280;
-    const h = 106;
+    const h = 96;
     const g = panel(this, x, y, w, h, done ? 0.75 : 0.95);
     if (unlocked && !done) {
       g.lineStyle(4, C.gold, 1);
@@ -77,11 +83,11 @@ export class StoryScene extends Phaser.Scene {
     }
     const icon = done ? '✔' : unlocked ? (step ? '▶' : '★') : '🔒';
     txt(this, x + 50, y + h / 2, icon, 36, done ? '#9be15d' : unlocked ? C.goldText : C.dim);
-    txt(this, x + 96, y + 32, unlocked ? q.title : '???', 28, unlocked ? C.goldText : C.dim, { fontStyle: 'bold' }).setOrigin(0, 0.5);
-    txt(this, x + 96, y + 72, unlocked ? q.summary : 'Önceki görevi tamamla.', 18, C.text, { wordWrap: { width: w - 360 } }).setOrigin(0, 0.5);
+    txt(this, x + 96, y + 28, unlocked ? q.title : '???', 28, unlocked ? C.goldText : C.dim, { fontStyle: 'bold' }).setOrigin(0, 0.5);
+    txt(this, x + 96, y + 64, unlocked ? q.summary : 'Önceki görevi tamamla.', 18, C.text, { wordWrap: { width: w - 360 } }).setOrigin(0, 0.5);
     if (!unlocked || done) return;
     const total = q.steps.length;
-    new Button(this, x + w - 110, y + h / 2, 180, 70, step ? 'Devam' : 'Başla', () => startQuest(this, id), {
+    new Button(this, x + w - 110, y + h / 2, 180, 66, step ? 'Devam' : 'Başla', () => startQuest(this, id), {
       sub: step ? `Adım ${step + 1}/${total}` : `${total} adım`,
       color: 0x5a3a1e,
     });

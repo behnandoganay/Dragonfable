@@ -133,7 +133,9 @@ export class DialogueScene extends Phaser.Scene {
     return bg === this.bg;
   }
 
-  private playLines(lines: Line[]): Promise<void> {
+  private playLines(all: Line[]): Promise<void> {
+    const flags = this.save.story.flags;
+    const lines = all.filter((l) => (!l.if || flags.includes(l.if)) && (!l.unless || !flags.includes(l.unless)));
     return new Promise((resolve) => {
       let i = 0;
       const show = () => {
