@@ -23,6 +23,8 @@ const list: SkillDef[] = [
   { id: 'r_hamstring', name: 'Topal Bırak', desc: 'Düşmanın hasarını 2 tur -%25 düşürür.', mp: 10, cooldown: 4, target: 'enemy', power: 0.6, status: { kind: 'weaken', turns: 2, power: 25, chance: 1 } },
 
   // ───── Düşmanlar ─────
+  { id: 'e_tongue', name: 'Dil Kamçısı', desc: '', mp: 6, cooldown: 1, target: 'enemy', power: 1.3, hitBonus: 0.1 },
+  { id: 'e_mud_armor', name: 'Çamur Zırhı', desc: '', mp: 10, cooldown: 4, target: 'self', selfStatus: { kind: 'guard', turns: 2, power: 40, chance: 1 } },
   { id: 'e_bite', name: 'Isırık', desc: '', mp: 6, cooldown: 1, target: 'enemy', power: 1.4 },
   { id: 'e_spit', name: 'Asit Tükürüğü', desc: '', mp: 8, cooldown: 2, target: 'enemy', power: 0.6, element: 'earth', status: { kind: 'poison', turns: 3, power: 0.35, chance: 1 } },
   { id: 'e_ember', name: 'Kor Patlaması', desc: '', mp: 10, cooldown: 2, target: 'enemy', power: 1.5, element: 'fire', status: { kind: 'burn', turns: 3, power: 0.3, chance: 0.5 } },

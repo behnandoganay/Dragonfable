@@ -16,11 +16,25 @@ export interface EnemyDef {
   potions: number;
   xpMult: number;
   boss?: boolean;
+  /** Sadece hikâyede çıkar, Av Panosu'nda listelenmez */
+  story?: boolean;
   /** Savaş arka planının renk teması */
-  zone: 'swamp' | 'volcano' | 'tundra' | 'crypt' | 'forest' | 'abyss';
+  zone: 'swamp' | 'volcano' | 'tundra' | 'crypt' | 'forest' | 'abyss' | 'village';
 }
 
 export const ENEMIES: EnemyDef[] = [
+  // ───── Hikâye düşmanları ─────
+  {
+    id: 'cellar_rat', name: 'Kiler Canavarı', title: 'Peynir düşmanı', sprite: 'rat', level: 1, zone: 'village', story: true,
+    stats: { str: 5, dex: 8, int: 1, end: 3, luk: 4 }, element: 'earth', scaling: 'str',
+    resists: {}, skills: ['e_bite'], hpMult: 0.65, dmgMult: 0.7, potions: 0, xpMult: 0.8,
+  },
+  {
+    id: 'mire_king', name: 'Çamur Kralı Vırak', title: 'Kraliyet su birikintisinin efendisi', sprite: 'toad', level: 2, zone: 'swamp', story: true, boss: true,
+    stats: { str: 11, dex: 6, int: 8, end: 12, luk: 6 }, element: 'water', scaling: 'str',
+    resists: { water: 50, fire: -25, wind: -20 }, skills: ['e_tongue', 'e_spit', 'e_mud_armor'], hpMult: 1.35, dmgMult: 0.9, potions: 1, xpMult: 2,
+  },
+  // ───── Av Panosu ─────
   {
     id: 'bog_ooze', name: 'Bataklık Balçığı', title: 'Yapışkan ve sinsi', sprite: 'ooze', level: 1, zone: 'swamp',
     stats: { str: 6, dex: 3, int: 2, end: 5, luk: 2 }, element: 'water', scaling: 'str',

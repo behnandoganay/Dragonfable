@@ -1,25 +1,20 @@
 import Phaser from 'phaser';
 import { CLASS_IDS, CLASSES } from '../../core/data/classes';
-import { ENEMIES, type EnemyDef } from '../../core/data/enemies';
+import { CHAPTERS, nextQuest } from '../../core/data/story';
 import { maxHpFor, maxMpFor } from '../../core/formulas';
-import { ELEMENT_NAMES, type Element } from '../../core/types';
+import { ELEMENT_NAMES } from '../../core/types';
 import { classStatsAt, xpToNext } from '../../core/units';
 import { drawBackdrop } from '../backdrop';
 import { loadSave, MAX_POTIONS, POTION_PRICE, writeSave, type Difficulty, type SaveData } from '../save';
-import { C, centerCamera, ELEMENT_COLOR, panel, txt, W } from '../theme';
+import { C, centerCamera, ELEMENT_COLOR, panel, txt } from '../theme';
 import { Bar, Button } from '../ui/widgets';
-import { embers } from './TitleScene';
+import { startQuest } from '../story/runner';
+import { HUNTS } from './HuntScene';
+import { emberRow } from './StoryScene';
 
 export const DIFF_NAMES: Record<Difficulty, string> = { easy: 'Kolay', normal: 'Normal', hard: 'Zor', legend: 'Efsane' };
 
 const RIVAL_NAMES = ['Kara Doruk', 'Selvi Ok', 'Demir Yelda', 'Gölgeci Rüzgar', 'Kızıl Mert', 'Ayaz Ece', 'Bozkurt Tolga', 'Yıldız Nehir'];
-
-function weakness(e: EnemyDef): Element | null {
-  let worst: Element | null = null;
-  let v = 0;
-  for (const [k, r] of Object.entries(e.resists) as [Element, number][]) if (r < v) { v = r; worst = k; }
-  return worst;
-}
 
 export class HubScene extends Phaser.Scene {
   private save!: SaveData;
@@ -36,12 +31,12 @@ export class HubScene extends Phaser.Scene {
     }
     this.save = s;
     centerCamera(this);
-    drawBackdrop(this, 'camp');
-    embers(this, 0xff9a3d);
+    drawBackdrop(this, 'village');
     this.heroPanel();
-    this.adventures();
+    this.storyCard();
+    this.huntCard();
     this.arena();
-    new Button(this, W - 60, 40, 90, 54, '☰', () => this.scene.start('Title'), { size: 28 });
+    new Button(this, 392, 56, 64, 54, '☰', () => this.scene.start('Title'), { size: 26, color: 0x2a2a34 });
   }
 
   private heroPanel() {
@@ -78,39 +73,44 @@ export class HubScene extends Phaser.Scene {
     refresh();
   }
 
-  private adventures() {
-    txt(this, 850, 44, 'Maceralar', 36, C.goldText, { fontStyle: 'bold', stroke: '#000', strokeThickness: 5 });
-    ENEMIES.forEach((e, i) => {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const x = 456 + col * 404;
-      const y = 82 + row * 128;
-      const unlocked = i === 0 || this.save.defeated.includes(ENEMIES[i - 1].id);
-      const beaten = this.save.defeated.includes(e.id);
-      this.enemyCard(e, x, y, 392, 116, unlocked, beaten, unlocked ? null : ENEMIES[i - 1].name);
-    });
+  private storyCard() {
+    const x = 456;
+    const y = 16;
+    const w = 800;
+    const h = 290;
+    const g = panel(this, x, y, w, h, 0.95);
+    g.lineStyle(4, C.gold, 1);
+    g.strokeRoundedRect(x, y, w, h, 14);
+    const st = this.save.story;
+    const q = nextQuest(st.done);
+    const ch = q ? CHAPTERS.find((c) => c.id === q.chapter)! : null;
+    this.add.image(x + 130, y + 170, 'emberwing').setScale(0.75).setAlpha(st.embers ? 1 : 0.5);
+    txt(this, x + 500, y + 40, '📜 Hikâye', 34, C.goldText, { fontStyle: 'bold' });
+    emberRow(this, x + 500, y + 84, st.embers, 11);
+    if (q && ch) {
+      txt(this, x + 500, y + 128, `${ch.title}: ${ch.subtitle}`, 22, C.dim);
+      txt(this, x + 500, y + 162, q.title, 30, C.text, { fontStyle: 'bold' });
+      const step = st.progress[q.id];
+      new Button(this, x + 500, y + 232, 330, 80, step ? 'Devam Et ▶' : 'Başla ▶', () => startQuest(this, q.id), {
+        size: 28, color: 0x5a3a1e, sub: step ? `Adım ${step + 1} / ${q.steps.length}` : `${q.steps.length} adım`,
+      });
+    } else {
+      txt(this, x + 500, y + 150, 'Bölüm 2: Kül Dağı\nçok yakında...', 26, C.text, { align: 'center' });
+      new Button(this, x + 500, y + 240, 300, 64, 'Bölümler', () => this.scene.start('Story'), { size: 24 });
+    }
+    const zone = this.add.zone(x + 130, y + h / 2, 240, h).setInteractive({ useHandCursor: true });
+    zone.on('pointerup', () => this.scene.start('Story'));
   }
 
-  private enemyCard(e: EnemyDef, x: number, y: number, w: number, h: number, unlocked: boolean, beaten: boolean, lockedBy: string | null) {
-    const g = panel(this, x, y, w, h, 0.9);
-    if (e.boss) {
-      g.lineStyle(3, 0xb04aff, 1);
-      g.strokeRoundedRect(x, y, w, h, 14);
-    }
-    const img = this.add.image(x + 62, y + h / 2 + 4, e.sprite).setScale(0.42).setFlipX(true);
-    if (!unlocked) img.setTintFill(0x000000).setAlpha(0.6);
-    txt(this, x + 250, y + 24, `${unlocked ? e.name : '???'}${e.boss ? ' 👑' : ''}`, 24, unlocked ? C.goldText : C.dim, { fontStyle: 'bold' });
-    txt(this, x + 250, y + 54, unlocked ? e.title : `🔒 Önce ${lockedBy}`, 17, C.dim, { fontStyle: 'italic' });
-    const levelDiff = e.level - this.save.level;
-    const lvColor = levelDiff >= 2 ? '#ff6a5a' : levelDiff >= 1 ? '#ffc45a' : '#9be15d';
-    txt(this, x + 160, y + 88, `Sv ${e.level}`, 20, lvColor, { fontStyle: 'bold' });
-    const wk = weakness(e);
-    if (unlocked && wk) txt(this, x + 290, y + 88, `Zayıf: ${ELEMENT_NAMES[wk]}`, 18, ELEMENT_COLOR[wk]);
-    if (beaten) txt(this, x + w - 22, y + 22, '✔', 24, '#9be15d');
-    if (!unlocked) return;
-    const zone = this.add.zone(x + w / 2, y + h / 2, w, h).setInteractive({ useHandCursor: true });
-    zone.on('pointerdown', () => this.tweens.add({ targets: img, scale: 0.46, duration: 80, yoyo: true }));
-    zone.on('pointerup', () => this.scene.start('Battle', { mode: 'pve', enemyId: e.id }));
+  private huntCard() {
+    const x = 456;
+    const y = 318;
+    panel(this, x, y, 800, 140, 0.95);
+    const beaten = HUNTS.filter((e) => this.save.defeated.includes(e.id)).length;
+    this.add.image(x + 70, y + 76, 'wolf').setScale(0.42).setFlipX(true);
+    txt(this, x + 340, y + 44, '🗡 Av Panosu', 30, C.goldText, { fontStyle: 'bold' });
+    txt(this, x + 340, y + 90, `Serbest savaşlar · seviye kas · ${beaten}/${HUNTS.length} canavar yenildi`, 18, C.dim);
+    new Button(this, x + 690, y + 70, 170, 76, 'Aç', () => this.scene.start('Hunt'), { size: 28 });
   }
 
   private arena() {

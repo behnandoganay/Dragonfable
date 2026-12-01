@@ -105,3 +105,38 @@ describe('yapay zekâ', () => {
     expect(s.rng).toBe(before);
   });
 });
+
+describe('hikâye verisi', async () => {
+  const { CHAPTERS, CHARACTERS, QUESTS, getQuest, nextQuest, questUnlocked } = await import('../src/core/data/story');
+  it('her görev geçerli düşmanlara ve karakterlere başvurur', () => {
+    for (const q of QUESTS) {
+      expect(q.steps.length).toBeGreaterThan(0);
+      for (const st of q.steps) {
+        if (st.type === 'battle') expect(() => getEnemy(st.enemy)).not.toThrow();
+        if (st.type === 'scene') for (const l of st.lines) expect(CHARACTERS[l.who], l.who).toBeDefined();
+        if (st.type === 'choice') {
+          expect(CHARACTERS[st.who]).toBeDefined();
+          expect(st.options.length).toBeGreaterThanOrEqual(2);
+          for (const o of st.options) for (const l of o.lines) expect(CHARACTERS[l.who], l.who).toBeDefined();
+        }
+      }
+    }
+  });
+  it('bölümlerdeki her görev tanımlı ve sırayla açılır', () => {
+    for (const ch of CHAPTERS) for (const id of ch.quests) expect(() => getQuest(id)).not.toThrow();
+    expect(nextQuest([])?.id).toBe('q1_cheese');
+    expect(questUnlocked('q1_smoke', [])).toBe(false);
+    expect(questUnlocked('q1_smoke', ['q1_cheese'])).toBe(true);
+  });
+  it('hikâye savaşları kazanılabilir (normal AI ile oyuncu seviyesinde)', () => {
+    for (const cls of ['warrior', 'mage', 'rogue'] as const) {
+      let wins = 0;
+      for (let seed = 1; seed <= 40; seed++) {
+        const s = createBattle(makePlayer({ name: 'P', cls, level: 3, potions: 3 }), makeEnemy(getEnemy('mire_king')), { seed, canFlee: false });
+        playOut(s, seed);
+        if (s.winner === 0) wins++;
+      }
+      expect(wins / 40, cls).toBeGreaterThan(0.5);
+    }
+  });
+});

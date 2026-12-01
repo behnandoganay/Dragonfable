@@ -4,10 +4,21 @@ import { getSkill } from '../../core/data/skills';
 import { ELEMENT_NAMES } from '../../core/types';
 import { drawBackdrop } from '../backdrop';
 import { newSave, writeSave } from '../save';
+import { startQuest } from '../story/runner';
 import { C, centerCamera, panel, txt, W } from '../theme';
 import { Button } from '../ui/widgets';
 
 const STAT_NAMES = { str: 'GÜÇ', dex: 'ÇEV', int: 'ZEK', end: 'DAY', luk: 'ŞAN' } as const;
+
+function askName(): string {
+  try {
+    const n = window.prompt('Kahramanının adı ne olsun?', 'Kahraman');
+    const clean = (n ?? '').replace(/[{}<>]/g, '').trim().slice(0, 14);
+    return clean || 'Kahraman';
+  } catch {
+    return 'Kahraman';
+  }
+}
 
 export class ClassSelectScene extends Phaser.Scene {
   constructor() {
@@ -41,8 +52,8 @@ export class ClassSelectScene extends Phaser.Scene {
     txt(this, x, y + 124, skills, 16, '#9fc6ff', { wordWrap: { width: w - 30 }, align: 'center' });
 
     new Button(this, x, y + 210, 260, 70, 'Seç', () => {
-      writeSave(newSave(id, 'Kahraman'));
-      this.scene.start('Hub');
+      writeSave(newSave(id, askName()));
+      startQuest(this, 'q1_cheese'); // yeni oyun doğrudan hikâyenin girişiyle başlar
     });
   }
 }

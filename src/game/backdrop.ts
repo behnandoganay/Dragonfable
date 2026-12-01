@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { H, PAD, W } from './theme';
 
-export type Zone = 'swamp' | 'volcano' | 'tundra' | 'crypt' | 'forest' | 'abyss' | 'arena' | 'camp' | 'title';
+export type Zone = 'swamp' | 'volcano' | 'tundra' | 'crypt' | 'forest' | 'abyss' | 'arena' | 'camp' | 'title' | 'village';
 
 interface ZoneStyle {
   skyTop: number;
@@ -10,7 +10,7 @@ interface ZoneStyle {
   near: number;
   ground: number;
   groundTop: number;
-  deco: 'trees' | 'deadtrees' | 'peaks' | 'tombs' | 'crystals' | 'stands' | 'tents' | 'none';
+  deco: 'trees' | 'deadtrees' | 'peaks' | 'tombs' | 'crystals' | 'stands' | 'tents' | 'houses' | 'none';
   stars?: boolean;
   glow?: number;
 }
@@ -24,6 +24,7 @@ const Z: Record<Zone, ZoneStyle> = {
   abyss: { skyTop: 0x07040e, skyBottom: 0x3c1752, far: 0x22123a, near: 0x170c26, ground: 0x160c22, groundTop: 0x2a1840, deco: 'crystals', stars: true, glow: 0xb04aff },
   arena: { skyTop: 0x2a1a10, skyBottom: 0xd08a4a, far: 0x5a3a24, near: 0x3a2618, ground: 0x7a5432, groundTop: 0x9a6c40, deco: 'stands' },
   camp: { skyTop: 0x0b0a1a, skyBottom: 0x2a2048, far: 0x1a1830, near: 0x121024, ground: 0x15121e, groundTop: 0x231d30, deco: 'tents', stars: true, glow: 0xff9a3d },
+  village: { skyTop: 0x5a8ac8, skyBottom: 0xf0d8a8, far: 0x7a9a6a, near: 0x5a7a4a, ground: 0x6a5a3a, groundTop: 0x8a7a4a, deco: 'houses' },
   title: { skyTop: 0x07050e, skyBottom: 0x3a1a2a, far: 0x1e1222, near: 0x140c18, ground: 0x100a14, groundTop: 0x1a1020, deco: 'peaks', stars: true, glow: 0xff7a2a },
 };
 
@@ -135,6 +136,36 @@ export function drawBackdrop(scene: Phaser.Scene, zone: Zone): void {
       g.fillStyle([0xd8473f, 0xe0b040][i % 2], 1);
       g.fillTriangle(x + 5, GROUND_Y - 300, x + 60, GROUND_Y - 280, x + 5, GROUND_Y - 260);
     }
+  }
+  if (z.deco === 'houses') {
+    // güneş ve bulutlar
+    g.fillStyle(0xfff0b0, 0.9);
+    g.fillCircle(980, 110, 46);
+    for (const [cx, cy] of [[200, 90], [560, 60], [1200, 140], [-200, 120]] as const) {
+      g.fillStyle(0xffffff, 0.75);
+      g.fillEllipse(cx, cy, 160, 40);
+      g.fillEllipse(cx + 40, cy - 16, 100, 40);
+    }
+    const house = (x: number, w: number, h: number, wall: number, roof: number) => {
+      const y = GROUND_Y + 10;
+      g.fillStyle(wall, 1);
+      g.fillRect(x - w / 2, y - h, w, h);
+      g.fillStyle(roof, 1);
+      g.fillTriangle(x - w / 2 - 16, y - h, x + w / 2 + 16, y - h, x, y - h - w * 0.55);
+      g.fillStyle(0x3a2a1a, 1);
+      g.fillRect(x - 14, y - 44, 28, 44);
+      g.fillStyle(0xffe39a, 0.9);
+      g.fillRect(x - w / 2 + 14, y - h + 18, 22, 20);
+      g.fillRect(x + w / 2 - 36, y - h + 18, 22, 20);
+      g.fillStyle(0x8a8a8a, 1);
+      g.fillRect(x + w / 4, y - h - w * 0.45, 16, 40);
+    };
+    house(-260, 180, 120, 0xb08a5a, 0x7a3a2a);
+    house(60, 200, 130, 0xc8a070, 0x8a4a2a);
+    house(330, 150, 100, 0xa07a50, 0x5a3a5a);
+    house(1000, 210, 140, 0xc8a070, 0x7a3a2a);
+    house(1290, 160, 110, 0xb08a5a, 0x4a5a7a);
+    house(1520, 190, 120, 0xa07a50, 0x7a3a2a);
   }
   if (z.deco === 'tents') {
     for (const [x, c] of [[160, 0x7a3a2a], [1110, 0x2a4a6a]] as const) {

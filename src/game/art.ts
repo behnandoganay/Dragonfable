@@ -311,6 +311,106 @@ function dragon(g: G, body: number, belly: number, wing: number, eye: number) {
   rr(g, 158, 218, 22, 40, 9, body);
 }
 
+
+// ───────────────────────── Hikâye karakterleri ─────────────────────────
+
+function rat(g: G) {
+  const fur = 0x7a6a5e;
+  const dark = 0x4e4239;
+  g.lineStyle(7, 0xc89a8a, 1);
+  g.beginPath();
+  g.moveTo(70, 236);
+  g.lineTo(40, 228);
+  g.lineTo(18, 200);
+  g.lineTo(26, 176);
+  g.strokePath(); // kuyruk
+  rr(g, 92, 226, 22, 26, 8, dark);
+  ell(g, 112, 214, 110, 70, fur);
+  ell(g, 120, 226, 60, 34, 0xa8968a, 0);
+  rr(g, 140, 228, 22, 24, 8, fur);
+  ell(g, 172, 188, 70, 58, fur);
+  poly(g, pts(196, 180, 226, 196, 200, 206), fur, 3); // burun
+  circ(g, 226, 196, 6, 0xd87a8a, 3);
+  ell(g, 152, 154, 36, 44, fur);
+  ell(g, 152, 156, 20, 28, 0xd8a0a0, 0);
+  ell(g, 178, 150, 32, 40, fur);
+  ell(g, 178, 152, 18, 24, 0xd8a0a0, 0);
+  glow(g, 190, 182, 5, 0x9a4aff); // gölge dokunmuş göz
+  rr(g, 206, 204, 8, 12, 2, 0xfff6e0, 2); // dişler
+  g.lineStyle(2, OUT, 0.8);
+  g.lineBetween(214, 196, 236, 188);
+  g.lineBetween(214, 200, 238, 202);
+}
+
+function toad(g: G) {
+  const skin = 0x6a8a3a;
+  const belly = 0xc8c070;
+  ell(g, 70, 236, 60, 26, skin); // arka ayak
+  ell(g, 120, 196, 190, 130, skin);
+  ell(g, 132, 214, 120, 80, belly, 0);
+  for (const [x, y, r] of [[70, 170, 8], [96, 150, 6], [160, 160, 7], [60, 204, 6]] as const) circ(g, x, y, r, 0x4e6a2a, 0);
+  ell(g, 176, 238, 60, 24, skin); // ön ayak
+  // gözler
+  circ(g, 112, 128, 24, skin);
+  circ(g, 168, 126, 24, skin);
+  circ(g, 116, 126, 13, 0xfff6c8, 3);
+  circ(g, 172, 124, 13, 0xfff6c8, 3);
+  glow(g, 120, 126, 5, 0x9a4aff);
+  glow(g, 176, 124, 5, 0x9a4aff);
+  // ağız
+  g.lineStyle(5, OUT, 1);
+  g.beginPath();
+  g.arc(150, 150, 54, Phaser.Math.DegToRad(20), Phaser.Math.DegToRad(120), false);
+  g.strokePath();
+  // taç
+  poly(g, pts(118, 104, 124, 70, 138, 92, 146, 62, 156, 92, 170, 70, 172, 104), 0xf3c25b, 4);
+  circ(g, 146, 92, 5, 0xd8473f, 2);
+  // pelerin parçası
+  poly(g, pts(40, 170, 70, 150, 64, 240, 30, 236), 0x7a2a5a, 4);
+}
+
+function elder(g: G) {
+  const robe = 0x7a5a3a;
+  const dark = 0x4e3a24;
+  rr(g, 100, 236, 32, 16, 6, 0x2a1d14);
+  rr(g, 128, 236, 34, 16, 6, 0x2a1d14);
+  poly(g, pts(92, 108, 150, 108, 168, 246, 76, 246), robe);
+  rr(g, 96, 150, 52, 10, 4, 0xd8b04a, 3);
+  circ(g, 120, 74, 26, 0xf0c39a);
+  ell(g, 98, 70, 16, 30, 0xeeeeee, 3); // yan saç
+  poly(g, pts(110, 84, 148, 82, 138, 140, 122, 120), 0xeeeeee, 3); // uzun sakal
+  ell(g, 132, 62, 30, 8, 0xeeeeee, 0); // kaş
+  circ(g, 134, 72, 4, OUT, 0);
+  // fes benzeri başlık
+  rr(g, 100, 34, 40, 26, 6, 0xa3282e, 3);
+  rr(g, 170, 50, 10, 204, 4, 0x6a4a2a, 3);
+  circ(g, 175, 46, 12, dark, 3);
+  rr(g, 138, 118, 42, 20, 10, robe);
+  circ(g, 175, 128, 11, 0xf0c39a);
+}
+
+function smith(g: G) {
+  const skin = 0xd8a07a;
+  rr(g, 88, 176, 30, 68, 9, 0x3a2a1e);
+  rr(g, 124, 176, 30, 68, 9, 0x3a2a1e);
+  rr(g, 82, 234, 40, 18, 7, 0x1d1510);
+  rr(g, 122, 234, 42, 18, 7, 0x1d1510);
+  rr(g, 62, 106, 30, 66, 14, skin); // arka kol
+  rr(g, 74, 96, 96, 92, 24, 0x8a3a2a); // gömlek
+  poly(g, pts(92, 120, 152, 120, 160, 214, 84, 214), 0x5a3a24); // deri önlük
+  rr(g, 112, 140, 20, 14, 3, 0x8a6a4a, 2);
+  circ(g, 122, 66, 30, skin); // kel kafa
+  ell(g, 112, 54, 18, 8, 0xffffff, 0, 0.3);
+  poly(g, pts(104, 76, 150, 76, 144, 118, 122, 128, 104, 108), 0x2a1a10, 3); // gür sakal
+  rr(g, 120, 60, 24, 6, 3, 0x2a1a10, 0); // kaş
+  circ(g, 138, 68, 4, OUT, 0);
+  ell(g, 134, 82, 18, 8, 0xc07050, 0); // burun
+  // çekiç kolu
+  rr(g, 150, 112, 44, 24, 12, skin);
+  rr(g, 186, 64, 10, 92, 4, 0x6a4a2a, 3);
+  rr(g, 170, 46, 44, 28, 6, 0x6a6e76, 4);
+}
+
 // ───────────────────────── Kayıt ─────────────────────────
 
 const PAINTERS: Record<string, (g: G) => void> = {
@@ -325,6 +425,10 @@ const PAINTERS: Record<string, (g: G) => void> = {
   imp,
   wolf,
   treant,
+  rat,
+  toad,
+  elder,
+  smith,
   wyrmling: (g) => dragon(g, 0x3b2a55, 0x6a4a8a, 0x241838, 0xff5df0),
   emberwing: (g) => dragon(g, 0xc2502a, 0xf3c25b, 0x7a2a1a, 0xfff6a0),
 };

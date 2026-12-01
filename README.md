@@ -11,11 +11,14 @@ Tarayıcıda çalışır, ana ekrana eklenince normal bir uygulama gibi açılı
 
 Yeni sürüm push'lanınca, internet varken oyun kendini günceller.
 
-## Neler var (v0.1)
+## Neler var (v0.2)
 
+- **Hikâye modu — Bölüm 1: Bataklığın Fısıltısı** (3 görev, portreli diyaloglar, küçük ödüllü seçimler,
+  bölüm sonu bossu Çamur Kralı Vırak). Emberwing'in 6 korundan ilkini kurtar.
+- Kordere köyü: Hikâye, Av Panosu ve Arena tek merkezden
 - 3 sınıf: **Savaşçı**, **Büyücü**, **Haydut** (her birinin 5 yeteneği, seviyeyle açılır)
 - 8 element, direnç/zayıflık sistemi; yanık, zehir, kanama, sersemletme, kalkan… durum etkileri
-- 6 düşman + 1 boss, sırayla açılan macera listesi; TP, seviye, altın, iksir dükkânı
+- Av Panosu: 6 düşman + 1 boss, tekrar oynanabilir; TP, seviye, altın, iksir dükkânı
 - **Arena:** senin seviyende rastgele bir rakip, 4 zorlukta yapay zekâ
   - Kolay / Normal: *utility AI* (her hamleye puan verir)
   - Zor / Efsane: *Monte Carlo AI* (her hamleyi yüzlerce kez sonuna kadar simüle eder; hile yapmaz, gerçek zarları görmez)
@@ -41,6 +44,7 @@ src/core/      Saf TypeScript oyun mantığı — Phaser'a/tarayıcıya bağıml
   battle.ts      Savaş motoru: step(state, action) -> olaylar
   ai/ai.ts       Utility + Monte Carlo yapay zekâ
   data/          Sınıflar, yetenekler, düşmanlar (yeni içerik = yeni satır)
+  data/story.ts  Hikâye: bölümler, görevler, diyaloglar, seçimler (yeni bölüm = metin yazmak)
   units.ts       Oyuncu/düşman üretimi, TP eğrisi
 src/game/      Phaser katmanı: sahneler, arayüz, prosedürel çizimler
 tests/         Vitest testleri
@@ -55,6 +59,7 @@ animasyona çevirir. Bu sayede aynı motor testlerde, simülatörde ve AI aramas
 - [x] **M0** Savaş çekirdeği + testler + denge simülatörü
 - [x] **M1** Oynanabilir savaş ekranı, kamp, kayıt, PWA, otomatik yayın
 - [ ] **M2** Ekipman ve envanter (silah/zırh/element seçimi), stat puanı dağıtma, isim seçme
-- [ ] **M3** Kasaba, harita, görev zincirleri, hikâye
+- [x] **M3a** Hikâye sistemi + Bölüm 1, Kordere köyü
+- [ ] **M3b** Bölüm 2–6 (Kül Dağı, Tundra, Mezarlık, Orman, Uçurum)
 - [ ] **M4** Arena AI'ı: gerçek MCTS / Expectimax, Web Worker'da; rakip kişilikleri, sıralama
 - [ ] **M5** Yoldaş ejderha, ses ve müzik, daha fazla içerik

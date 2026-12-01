@@ -3,6 +3,9 @@ import { BattleScene } from './game/scenes/BattleScene';
 import { ClassSelectScene } from './game/scenes/ClassSelectScene';
 import { HubScene } from './game/scenes/HubScene';
 import { TitleScene } from './game/scenes/TitleScene';
+import { DialogueScene } from './game/scenes/DialogueScene';
+import { HuntScene } from './game/scenes/HuntScene';
+import { StoryScene } from './game/scenes/StoryScene';
 import { C, H, W } from './game/theme';
 
 const game = new Phaser.Game({
@@ -17,7 +20,7 @@ const game = new Phaser.Game({
   },
   input: { activePointers: 2 },
   render: { antialias: true },
-  scene: [TitleScene, ClassSelectScene, HubScene, BattleScene],
+  scene: [TitleScene, ClassSelectScene, HubScene, StoryScene, DialogueScene, HuntScene, BattleScene],
 });
 
 // Hata ayıklama için konsoldan erişim

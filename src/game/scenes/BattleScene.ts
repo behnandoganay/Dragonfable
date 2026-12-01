@@ -9,14 +9,16 @@ import { randomSeed } from '../../core/rng';
 import { ELEMENT_NAMES, type Action, type BattleEvent, type BattleState, type StatusKind } from '../../core/types';
 import { makeEnemy, makePlayer } from '../../core/units';
 import { drawBackdrop, GROUND_Y, type Zone } from '../backdrop';
-import { grantReward, loadSave, pveReward, writeSave, type Difficulty, type Reward, type SaveData } from '../save';
+import { grantReward, loadSave, pveReward, storyBattleReward, writeSave, type Difficulty, type Reward, type SaveData } from '../save';
+import { goToStep } from '../story/runner';
 import { C, centerCamera, ELEMENT_COLOR, H, PAD, panel, STATUS_INFO, tweenP, txt, W, wait } from '../theme';
 import { Bar, Button } from '../ui/widgets';
 import { DIFF_NAMES } from './HubScene';
 
 type BattleData =
   | { mode: 'pve'; enemyId: string }
-  | { mode: 'arena'; difficulty: Difficulty; rivalCls: ClassId; rivalName: string };
+  | { mode: 'arena'; difficulty: Difficulty; rivalCls: ClassId; rivalName: string }
+  | { mode: 'story'; questId: string; step: number; enemyId: string; intro: string };
 
 interface UnitView {
   sprite: Phaser.GameObjects.Image;
@@ -62,10 +64,10 @@ export class BattleScene extends Phaser.Scene {
     const d = this.data0;
     const player = makePlayer({ name: save.name, cls: save.cls, level: save.level, potions: save.potions });
     let zone: Zone;
-    if (d.mode === 'pve') {
+    if (d.mode === 'pve' || d.mode === 'story') {
       const def = getEnemy(d.enemyId);
       const foe = makeEnemy(def);
-      this.state = createBattle(player, foe, { seed: randomSeed(), canFlee: true });
+      this.state = createBattle(player, foe, { seed: randomSeed(), canFlee: d.mode === 'pve' });
       this.ai = DIFFICULTY.normal;
       zone = def.zone;
     } else {
@@ -92,7 +94,7 @@ export class BattleScene extends Phaser.Scene {
       this.busy = true;
       this.time.delayedCall(700, () => this.enemyLoop());
     } else {
-      this.setLog(d.mode === 'pve' ? `Vahşi bir ${this.state.units[1].name} belirdi!` : `${this.state.units[1].name} meydan okuyor!`);
+      this.setLog(d.mode === 'story' ? d.intro : d.mode === 'pve' ? `Vahşi bir ${this.state.units[1].name} belirdi!` : `${this.state.units[1].name} meydan okuyor!`);
       this.showMenu();
     }
   }
@@ -381,7 +383,11 @@ export class BattleScene extends Phaser.Scene {
     // Kullanılan iksirleri kayda işle
     this.save.potions = s.units[0].potions;
     let reward: Reward | null = null;
-    if (won && d.mode === 'pve') reward = pveReward(this.save, d.enemyId);
+    if (won && d.mode === 'story') {
+      // Ödül ve hikâye ilerlemesi birlikte kaydedilir
+      this.save.story.progress[d.questId] = d.step + 1;
+      reward = storyBattleReward(this.save, d.enemyId);
+    } else if (won && d.mode === 'pve') reward = pveReward(this.save, d.enemyId);
     else if (won && d.mode === 'arena') {
       const mult = { easy: 0.5, normal: 0.8, hard: 1.2, legend: 1.8 }[d.difficulty];
       this.save.arenaWins++;
@@ -406,10 +412,10 @@ export class BattleScene extends Phaser.Scene {
     const lines: string[] = [];
     if (reward) {
       lines.push(`+${reward.xp} TP    +${reward.gold} altın`);
-      if (reward.firstClear) lines.push('İlk zafer bonusu!');
+      if (reward.firstClear && d.mode === 'pve') lines.push('İlk zafer bonusu!');
       if (reward.levelsGained > 0) lines.push(`✨ SEVİYE ATLADIN! → ${reward.newLevel}`);
     } else if (!s.fled) {
-      lines.push('Biraz daha güçlenip tekrar dene.', 'İpucu: düşmanın zayıf olduğu elementi kullan.');
+      lines.push('Biraz daha güçlenip tekrar dene.', d.mode === 'arena' ? 'İpucu: rakibin sınıfına göre yetenek seç.' : 'İpucu: Av Panosu\'nda seviye atla,\nzayıf olduğu elementi kullan.');
     } else {
       lines.push('Bazen geri çekilmek de bir zaferdir.');
     }
@@ -417,9 +423,13 @@ export class BattleScene extends Phaser.Scene {
     box.setScale(0.8).setAlpha(0);
     this.tweens.add({ targets: box, scale: 1, alpha: 1, duration: 260, ease: 'Back.easeOut' });
 
-    const again = new Button(this, -150, 120, 260, 76, 'Tekrar', () => this.scene.restart(this.data0));
-    const camp = new Button(this, 150, 120, 260, 76, 'Kampa Dön', () => this.scene.start('Hub'));
-    box.add([again, camp]);
+    if (d.mode === 'story' && won) {
+      box.add(new Button(this, 0, 120, 320, 76, 'Devam ▶', () => goToStep(this, d.questId, d.step + 1)));
+    } else {
+      const again = new Button(this, -150, 120, 260, 76, 'Tekrar', () => this.scene.restart(this.data0));
+      const camp = new Button(this, 150, 120, 260, 76, 'Köye Dön', () => this.scene.start(d.mode === 'story' ? 'Story' : 'Hub'));
+      box.add([again, camp]);
+    }
     if (reward && reward.levelsGained > 0) {
       this.burst(W / 2, H / 2 - 140, 0xf3c25b);
       this.burst(W / 2 - 120, H / 2 - 120, 0xffe35d);
